@@ -1,65 +1,193 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
+
+/* Realistic Traffic Data */
+const trafficData = [
+  { time: "6AM", speed: 60, cars: 120 },
+  { time: "9AM", speed: 40, cars: 300 },
+  { time: "12PM", speed: 55, cars: 220 },
+  { time: "3PM", speed: 50, cars: 260 },
+  { time: "6PM", speed: 35, cars: 400 },
+  { time: "9PM", speed: 65, cars: 150 },
+];
+
+const vehicleData = [
+  { name: "Cars", value: 500 },
+  { name: "Trucks", value: 200 },
+  { name: "Bikes", value: 150 },
+  { name: "Buses", value: 100 },
+];
+
+const COLORS = ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444"];
+
+export default function Dashboard() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex h-screen bg-gray-100">
+      {/* Sidebar */}
+      <aside
+        className={`bg-gray-900 text-white w-64 p-4 space-y-4 
+        fixed md:relative z-50 h-full transition-transform duration-300
+        ${open ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
+      >
+        {/* Header with Close Button */}
+        <div className="flex justify-between items-center">
+          <h2 className="text-xl font-bold">Dashboard</h2>
+          <button className="md:hidden text-xl" onClick={() => setOpen(false)}>
+            ✕
+          </button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        <nav className="space-y-2">
+          <SidebarItem name="Overview" />
+          <SidebarItem name="Traffic" />
+          <SidebarItem name="Reports" />
+          <SidebarItem name="Analytics" />
+        </nav>
+      </aside>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col">
+        {/* Navbar */}
+        <header className="bg-gray-800 text-white flex items-center justify-between p-4">
+          <button className="md:hidden text-xl" onClick={() => setOpen(true)}>
+            ☰
+          </button>
+          <h1 className="font-semibold">SR 520 Bridge Traffic</h1>
+          <div className="text-sm">Admin</div>
+        </header>
+
+        {/* Content */}
+        <main className="p-4 overflow-y-auto">
+          {/* Top Section */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            {/* Avg Speed */}
+            <div className="bg-white p-4 rounded-xl shadow text-center">
+              <p className="text-gray-500">Average Speed</p>
+              <h2 className="text-4xl font-bold text-blue-600">46.78 mph</h2>
+              <p className="text-sm text-gray-400">Updated live</p>
+            </div>
+
+            {/* Speed Trend */}
+            <div className="bg-white p-4 rounded-xl shadow">
+              <h2 className="font-semibold mb-2">Speed Trend</h2>
+              <ResponsiveContainer width="100%" height={180}>
+                <LineChart data={trafficData}>
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="speed" stroke="#3b82f6" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Heat Blocks */}
+            <div className="grid grid-cols-3 gap-2">
+              {trafficData.map((item, i) => (
+                <div
+                  key={i}
+                  className="rounded h-16 flex items-center justify-center text-white text-sm"
+                  style={{
+                    background:
+                      item.cars > 300
+                        ? "#ef4444"
+                        : item.cars > 200
+                          ? "#f59e0b"
+                          : "#22c55e",
+                  }}
+                >
+                  {item.cars}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            <Card title="Total Cars" value="146,060" />
+            <Card title="Active Cars" value="40,360" />
+            <Card title="Peak Hour" value="6PM" />
+            <Card title="Incidents" value="12" />
+          </div>
+
+          {/* Charts */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Traffic Volume */}
+            <div className="bg-white p-4 rounded-xl shadow">
+              <h2 className="font-semibold mb-2">Traffic Volume</h2>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={trafficData}>
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="cars" fill="#22c55e" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Vehicle Distribution */}
+            <div className="bg-white p-4 rounded-xl shadow">
+              <h2 className="font-semibold mb-2">Vehicle Distribution</h2>
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie data={vehicleData} dataKey="value">
+                    {vehicleData.map((_, i) => (
+                      <Cell key={i} fill={COLORS[i]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Speed vs Traffic */}
+            <div className="bg-white p-4 rounded-xl shadow">
+              <h2 className="font-semibold mb-2">Speed vs Traffic</h2>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={trafficData}>
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line dataKey="speed" stroke="#ef4444" />
+                  <Line dataKey="cars" stroke="#10b981" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/* Components */
+
+function SidebarItem({ name }) {
+  return (
+    <div className="hover:bg-gray-700 p-2 rounded cursor-pointer">{name}</div>
+  );
+}
+
+function Card({ title, value }) {
+  return (
+    <div className="bg-white p-4 rounded-xl shadow">
+      <p className="text-gray-500 text-sm">{title}</p>
+      <h2 className="text-xl font-bold">{value}</h2>
     </div>
   );
 }
